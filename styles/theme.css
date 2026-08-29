@@ -1,0 +1,302 @@
+/*
+ * The Mango design system, as one stylesheet.
+ *
+ * A consuming app imports Tailwind and then this:
+ *
+ *   @import "tailwindcss";
+ *   @import "@mangolabsio/ui/theme.css";
+ *   @source "../../node_modules/@mangolabsio/ui/src";
+ *
+ * The @source line is not optional. Tailwind ignores node_modules when it goes
+ * looking for classes, so without it every component in this package renders
+ * unstyled while every class the app writes itself works — which reads as the
+ * package being broken rather than as the scan being short.
+ *
+ * tw-animate-css is imported here rather than left to the app, because the
+ * components in this package use its utilities and a component that only
+ * animates when the app remembered a second import is a component that does
+ * not animate.
+ */
+
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * DESIGN TOKENS
+ *
+ * Dark is primary; light is a first-class port, not an afterthought. Every
+ * token is defined in both.
+ *
+ * Two families live here:
+ *   1. shadcn's canonical names (--background, --card, --accent, ...) so that
+ *      `shadcn add <component>` keeps working with zero hand-editing. Note that
+ *      shadcn's `--accent` means "hover surface", NOT a brand accent.
+ *   2. Ours, for what shadcn doesn't model: --brand, --surface-raised,
+ *      --fg-subtle, --success, --warning, --highlight.
+ *
+ * Surfaces separate by lightness step plus a hairline border, never by shadow.
+ * At this density shadows read as noise.
+ *
+ * Amber is the only brand color and it is rationed: the mark, focus rings, and
+ * status. Primary buttons stay high-contrast neutral — that restraint is what
+ * keeps a dense UI from looking like a toy.
+ */
+
+:root {
+  --radius: 0.5rem;
+
+  --background: oklch(0.992 0.002 95);
+  --foreground: oklch(0.205 0.006 275);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.205 0.006 275);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0.006 275);
+
+  --primary: oklch(0.205 0.006 275);
+  --primary-foreground: oklch(0.992 0.002 95);
+
+  --secondary: oklch(0.966 0.003 275);
+  --secondary-foreground: oklch(0.205 0.006 275);
+
+  --muted: oklch(0.966 0.003 275);
+  --muted-foreground: oklch(0.475 0.008 275);
+
+  /* shadcn semantics: the hover/active surface. */
+  --accent: oklch(0.958 0.003 275);
+  --accent-foreground: oklch(0.205 0.006 275);
+
+  --destructive: oklch(0.552 0.208 26);
+  --destructive-foreground: oklch(0.992 0.002 95);
+
+  --border: oklch(0.205 0.006 275 / 11%);
+  --input: oklch(0.205 0.006 275 / 13%);
+  --ring: oklch(0.672 0.152 62 / 55%);
+
+  /* --- ours --- */
+  --surface-raised: oklch(0.985 0.002 95);
+  --fg-subtle: oklch(0.605 0.008 275);
+  --border-strong: oklch(0.205 0.006 275 / 18%);
+  --highlight: oklch(1 0 0 / 0%);
+
+  --brand: oklch(0.672 0.152 62);
+  --brand-foreground: oklch(0.992 0.002 95);
+  --brand-dim: oklch(0.672 0.152 62 / 12%);
+
+  --success: oklch(0.585 0.145 155);
+  --warning: oklch(0.705 0.155 78);
+
+  --grid-line: oklch(0.205 0.006 275 / 5%);
+}
+
+.dark {
+  --background: oklch(0.145 0.005 275);
+  --foreground: oklch(0.962 0.002 275);
+
+  --card: oklch(0.181 0.005 275);
+  --card-foreground: oklch(0.962 0.002 275);
+  --popover: oklch(0.196 0.005 275);
+  --popover-foreground: oklch(0.962 0.002 275);
+
+  --primary: oklch(0.962 0.002 275);
+  --primary-foreground: oklch(0.145 0.005 275);
+
+  --secondary: oklch(0.232 0.005 275);
+  --secondary-foreground: oklch(0.962 0.002 275);
+
+  --muted: oklch(0.232 0.005 275);
+  --muted-foreground: oklch(0.668 0.007 275);
+
+  --accent: oklch(0.248 0.005 275);
+  --accent-foreground: oklch(0.962 0.002 275);
+
+  --destructive: oklch(0.655 0.192 24);
+  --destructive-foreground: oklch(0.145 0.005 275);
+
+  --border: oklch(1 0 0 / 8.5%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.782 0.152 66 / 60%);
+
+  /* --- ours --- */
+  --surface-raised: oklch(0.212 0.005 275);
+  --fg-subtle: oklch(0.522 0.007 275);
+  --border-strong: oklch(1 0 0 / 15%);
+  /* The inset top highlight that makes a dark surface read as lit, not flat. */
+  --highlight: oklch(1 0 0 / 5.5%);
+
+  --brand: oklch(0.782 0.152 66);
+  --brand-foreground: oklch(0.145 0.005 275);
+  --brand-dim: oklch(0.782 0.152 66 / 14%);
+
+  --success: oklch(0.722 0.155 156);
+  --warning: oklch(0.798 0.152 80);
+
+  --grid-line: oklch(1 0 0 / 3.5%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-surface-raised: var(--surface-raised);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-dim: var(--brand-dim);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  /*
+   * The app names its own face by defining --font-geist-sans (next/font does
+   * this). The fallback is what keeps a project that has not done so on a
+   * system sans instead of on nothing: an undefined var makes the whole
+   * font-family declaration invalid, so the base layer below would silently
+   * stop applying.
+   */
+  --font-sans: var(--font-geist-sans, ui-sans-serif);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    /* Dense by default. Screens opt up, never down. */
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Metrics, IDs, and table cells must not shift width between renders. */
+  .tabular,
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: var(--brand-dim);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Hairline border + inset top highlight. The signature surface treatment. */
+  .surface-lit {
+    box-shadow:
+      inset 0 1px 0 0 var(--highlight),
+      0 1px 2px 0 oklch(0 0 0 / 5%),
+      0 8px 24px -12px oklch(0 0 0 / 25%);
+  }
+
+  /*
+   * Blueprint grid, radially masked so it dissolves toward the edges.
+   * Makes large empty areas read as deliberate substrate rather than as a
+   * page that failed to fill itself.
+   */
+  .grid-substrate {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(
+      ellipse 62% 58% at 50% 46%,
+      #000 10%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(
+      ellipse 62% 58% at 50% 46%,
+      #000 10%,
+      transparent 100%
+    );
+  }
+
+  /* Fine film grain. Removes the plastic flatness of large dark areas. */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .animate-rise {
+    animation: rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  /*
+   * Detail views enter from the right so they read as layered over the list
+   * they came from, rather than as an unrelated page that replaced it.
+   */
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .animate-slide-in {
+    animation: slide-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-rise,
+    .animate-slide-in {
+      animation: none;
+    }
+  }
+}
