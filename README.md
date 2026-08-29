@@ -13,8 +13,14 @@ one line and both are below.
 ## Using it
 
 ```bash
-pnpm add @mangolabsio/ui
+pnpm add github:mangolabsio/ui
 ```
+
+The repository is public, so nothing has to be authenticated to install it —
+which is the point: a consumer's CI and its container build resolve it the same
+way a laptop does. pnpm records the commit in the lockfile, so a build is
+reproducible even though the spec names a branch. `pnpm update @mangolabsio/ui`
+is how a consumer takes a newer one.
 
 Three wiring steps, and all three are load-bearing.
 
@@ -131,16 +137,17 @@ than a note.
 
 ### Alongside a consumer
 
-From a checkout beside the consuming repository, point the consumer at this
-directory and let pnpm copy it in rather than symlink it:
+A consumer names the git URL, so an edit here does not reach it until it is
+pushed. To work on both at once, point the consumer at this checkout and let
+pnpm **copy** it in rather than symlink it:
 
 ```jsonc
-// package.json
+// the consumer's package.json — temporary, do not commit
 "dependencies": { "@mangolabsio/ui": "file:../../../mango-ui" },
 "dependenciesMeta": { "@mangolabsio/ui": { "injected": true } }
 ```
 
-`injected` is what makes this work, not a preference. A `link:` dependency is a
+`injected` is what makes that work, not a preference. A `link:` dependency is a
 symlink whose real path is outside the consumer's project, and **Turbopack will
 not resolve a package it finds there** — every import fails with `Module not
 found` while `node`'s own resolver finds all of them, which is a confusing
@@ -148,3 +155,7 @@ afternoon. `injected` copies the package in instead.
 
 The copy is taken at install time, so an edit here reaches the consumer on its
 next `pnpm install`, not on save.
+
+Put the git URL back before committing the consumer. A path on one machine is
+not a dependency anywhere else, and its build fails at install with nothing to
+say about why.
